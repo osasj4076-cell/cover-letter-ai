@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cover Letter AI — Land Your Dream Job</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--gold:#C9A84C;--gold2:#FFE082;--bg:#060912;}
+body{background:var(--bg);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+#bg-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+.overlay{position:fixed;inset:0;background:radial-gradient(ellipse at 30% 40%,rgba(201,168,76,0.06) 0%,transparent 60%),radial-gradient(ellipse at 80% 70%,rgba(79,195,247,0.05) 0%,transparent 50%);pointer-events:none;z-index:1;}
+.page{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 20px;}
+.hidden{display:none!important;}
+
+/* LANDING */
+.badge{display:inline-flex;align-items:center;gap:8px;padding:7px 20px;background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.35);border-radius:100px;color:var(--gold);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;font-weight:600;margin-bottom:32px;}
+.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(46px,9vw,80px);font-weight:800;line-height:1.05;letter-spacing:-1px;margin-bottom:0;}
+.hero-title .white{color:#fff;display:block;}
+.hero-title .gold{background:linear-gradient(135deg,var(--gold) 0%,var(--gold2) 50%,var(--gold) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block;}
+.subtitle{color:rgba(255,255,255,0.45);font-size:18px;line-height:1.75;max-width:480px;margin:20px auto 48px;}
+.btn-primary{padding:17px 52px;background:linear-gradient(135deg,var(--gold),var(--gold2),var(--gold));color:#060912;border:none;border-radius:100px;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:0.3px;box-shadow:0 0 50px rgba(201,168,76,0.35),0 4px 20px rgba(0,0,0,0.4);transition:transform 0.2s,box-shadow 0.2s;font-family:'DM Sans',sans-serif;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 70px rgba(201,168,76,0.5),0 8px 30px rgba(0,0,0,0.5);}
+.btn-primary:disabled{opacity:0.35;cursor:not-allowed;transform:none;}
+.stats{display:flex;gap:48px;justify-content:center;margin-top:64px;flex-wrap:wrap;}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:800;color:var(--gold);}
+.stat-lbl{color:rgba(255,255,255,0.35);font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+
+/* FORM */
+.card{background:rgba(255,255,255,0.03);border:1px solid rgba(201,168,76,0.18);border-radius:24px;padding:40px;backdrop-filter:blur(24px);width:100%;max-width:640px;box-shadow:0 0 80px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.06);}
+.card-title{font-family:'Cormorant Garamond',serif;color:var(--gold);font-size:28px;font-weight:800;margin-bottom:6px;}
+.card-sub{color:rgba(255,255,255,0.35);font-size:14px;margin-bottom:32px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.field{margin-bottom:16px;}
+.lbl{display:block;color:rgba(255,255,255,0.55);font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;}
+.inp{width:100%;padding:13px 16px;background:rgba(255,255,255,0.05);border:1px solid rgba(201,168,76,0.18);border-radius:10px;color:#fff;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s,background 0.2s;}
+.inp:focus{border-color:rgba(201,168,76,0.5);background:rgba(255,255,255,0.07);}
+.inp::placeholder{color:rgba(255,255,255,0.2);}
+textarea.inp{resize:vertical;min-height:130px;}
+.back-btn{background:none;border:none;color:rgba(255,255,255,0.35);cursor:pointer;font-size:13px;margin-bottom:24px;padding:0;font-family:'DM Sans',sans-serif;}
+.err{background:rgba(255,80,80,0.08);border:1px solid rgba(255,80,80,0.25);border-radius:8px;padding:12px 16px;color:#ff8080;font-size:13px;margin-bottom:20px;display:none;}
+
+/* LOADING */
+.spinner{width:72px;height:72px;border:2px solid rgba(201,168,76,0.15);border-top-color:var(--gold);border-radius:50%;animation:spin 0.9s linear infinite;margin-bottom:28px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-title{font-family:'Cormorant Garamond',serif;color:var(--gold);font-size:28px;font-weight:700;margin-bottom:10px;}
+.loading-sub{color:rgba(255,255,255,0.35);font-size:15px;}
+
+/* RESULT */
+.result-wrap{width:100%;max-width:740px;}
+.result-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;flex-wrap:wrap;gap:12px;}
+.result-title{font-family:'Cormorant Garamond',serif;color:var(--gold);font-size:26px;font-weight:800;margin-bottom:4px;}
+.result-sub{color:rgba(255,255,255,0.35);font-size:13px;}
+.btn-another{padding:11px 22px;background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.25);border-radius:10px;color:var(--gold);cursor:pointer;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;}
+
+/* LETTER CARD */
+.letter-card{background:#fffdf8;border-radius:16px;padding:48px 52px;margin-bottom:14px;box-shadow:0 0 0 1px rgba(201,168,76,0.2),0 30px 80px rgba(0,0,0,0.6);position:relative;overflow:hidden;}
+.letter-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold));}
+.letter-head{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:16px;margin-bottom:24px;border-bottom:1.5px solid rgba(201,168,76,0.3);}
+.letter-name{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:800;color:#1a1a2e;}
+.letter-email{color:#888;font-size:12px;margin-top:2px;}
+.letter-date{color:var(--gold);font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:600;}
+.letter-body{color:#2a2a3e;font-size:15px;line-height:1.95;white-space:pre-wrap;font-family:'Georgia',serif;}
+.letter-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.btn-copy{padding:14px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#060912;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.btn-dl{padding:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(201,168,76,0.25);border-radius:12px;color:var(--gold);font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.copied-txt{color:#4cff91;font-size:12px;text-align:center;margin-bottom:12px;display:none;}
+
+/* COACHING LOCKED */
+.advice-card{background:rgba(255,255,255,0.03);border:1px solid rgba(201,168,76,0.2);border-radius:16px;overflow:hidden;margin-bottom:16px;position:relative;}
+.advice-card-head{background:rgba(201,168,76,0.08);border-bottom:1px solid rgba(201,168,76,0.15);padding:20px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+.advice-card-title{font-family:'Cormorant Garamond',serif;color:var(--gold);font-size:22px;font-weight:800;}
+.advice-card-sub{color:rgba(255,255,255,0.35);font-size:13px;margin-top:3px;}
+.locked-badge{background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.3);border-radius:6px;padding:4px 12px;color:var(--gold);font-size:11px;font-weight:700;letter-spacing:1px;}
+.advice-blur{padding:28px;filter:blur(6px);user-select:none;pointer-events:none;opacity:0.6;}
+.advice-section{margin-bottom:20px;}
+.advice-heading{color:var(--gold);font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.advice-item{color:rgba(255,255,255,0.7);font-size:14px;line-height:1.75;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.05);display:flex;gap:10px;}
+.advice-dot{color:var(--gold);flex-shrink:0;}
+.lock-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 0%,rgba(6,9,18,0.97) 35%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:32px 24px;text-align:center;}
+.lock-icon{font-size:32px;margin-bottom:10px;}
+.lock-title{font-family:'Cormorant Garamond',serif;color:#fff;font-size:22px;font-weight:800;margin-bottom:6px;}
+.lock-price{color:var(--gold);font-size:26px;font-weight:800;font-family:'Cormorant Garamond',serif;margin-bottom:8px;}
+.lock-desc{color:rgba(255,255,255,0.45);font-size:13px;line-height:1.65;max-width:360px;margin:0 auto 16px;}
+.pay-card{background:rgba(255,255,255,0.05);border:1px solid rgba(201,168,76,0.25);border-radius:12px;padding:16px 24px;margin-bottom:16px;width:100%;max-width:300px;}
+.pay-label{color:rgba(255,255,255,0.4);font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.pay-number{color:#fff;font-size:18px;font-weight:700;letter-spacing:2px;margin-bottom:4px;}
+.pay-name{color:rgba(255,255,255,0.55);font-size:13px;margin-bottom:4px;}
+.pay-price{color:var(--gold);font-size:12px;font-weight:600;}
+.btn-wa{display:inline-flex;align-items:center;gap:8px;padding:13px 28px;background:#25D366;color:#fff;border-radius:100px;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 4px 20px rgba(37,211,102,0.3);margin-bottom:16px;}
+.lock-note{color:rgba(255,255,255,0.25);font-size:12px;line-height:1.6;max-width:280px;}
+
+/* PAYWALL PAGE */
+.paywall-wrap{max-width:480px;width:100%;text-align:center;}
+.paywall-icon{font-size:52px;margin-bottom:16px;}
+.paywall-title{font-family:'Cormorant Garamond',serif;color:var(--gold);font-size:32px;font-weight:800;margin-bottom:8px;}
+.paywall-sub{color:rgba(255,255,255,0.45);font-size:16px;line-height:1.75;margin-bottom:32px;}
+.paywall-card{background:rgba(255,255,255,0.03);border:1px solid rgba(201,168,76,0.25);border-radius:20px;padding:32px;margin-bottom:16px;}
+
+@media(max-width:600px){
+  .grid2{grid-template-columns:1fr;}
+  .letter-actions{grid-template-columns:1fr;}
+  .letter-card{padding:28px 20px;}
+  .card{padding:28px 20px;}
+  .letter-head{flex-direction:column;gap:8px;}
+  .advice-card-head{flex-direction:column;align-items:flex-start;}
+}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div class="overlay"></div>
+
+<!-- LANDING -->
+<div class="page" id="page-landing">
+  <div style="text-align:center;max-width:680px;">
+    <div class="badge">✦ AI Career Tool</div>
+    <h1 class="hero-title">
+      <span class="white">Cover Letters That</span>
+      <span class="gold">Get You Hired</span>
+    </h1>
+    <p class="subtitle">Tailored, ATS-optimised cover letters crafted by AI in under 60 seconds. Stand out from hundreds of applicants — every time.</p>
+    <button class="btn-primary" onclick="showPage('form')">Generate My Cover Letter →</button>
+    <p style="color:rgba(255,255,255,0.2);font-size:12px;margin-top:16px;letter-spacing:1px;">FREE · PROFESSIONAL QUALITY · 60 SECONDS</p>
+    <div class="stats">
+      <div><div class="stat-num">2,400+</div><div class="stat-lbl">Letters Generated</div></div>
+      <div><div class="stat-num">98%</div><div class="stat-lbl">Satisfaction Rate</div></div>
+      <div><div class="stat-num">&lt; 60s</div><div class="stat-lbl">Generation Time</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- FORM -->
+<div class="page hidden" id="page-form">
+  <div class="card">
+    <button class="back-btn" onclick="showPage('landing')">← Back</button>
+    <div class="card-title">Your Details</div>
+    <div class="card-sub">Fill in your info — the more specific, the better your letter</div>
+    <div class="err" id="form-err"></div>
+    <div class="grid2">
+      <div><label class="lbl">Full Name *</label><input class="inp" id="f-name" placeholder="e.g. Chukwuemeka Obi"/></div>
+      <div><label class="lbl">Email</label><input class="inp" id="f-email" placeholder="you@email.com"/></div>
+    </div>
+    <div class="grid2">
+      <div><label class="lbl">Role Applying For *</label><input class="inp" id="f-role" placeholder="e.g. Data Analyst"/></div>
+      <div><label class="lbl">Company Name *</label><input class="inp" id="f-company" placeholder="e.g. Flutterwave"/></div>
+    </div>
+    <div class="grid2">
+      <div><label class="lbl">Years of Experience</label><input class="inp" id="f-exp" placeholder="e.g. 2 years"/></div>
+      <div><label class="lbl">Top Skills</label><input class="inp" id="f-skills" placeholder="e.g. Python, Excel, SQL"/></div>
+    </div>
+    <div class="field"><label class="lbl">Key Achievement</label><input class="inp" id="f-achieve" placeholder="e.g. Grew team revenue by 40% in 3 months"/></div>
+    <div class="field"><label class="lbl">Job Description *</label><textarea class="inp" id="f-job" placeholder="Paste the full job description here for best results..."></textarea></div>
+    <button class="btn-primary" style="width:100%;border-radius:12px;padding:16px;" onclick="generate()">✨ Generate My Cover Letter</button>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div class="page hidden" id="page-loading" style="flex-direction:column;text-align:center;">
+  <div class="spinner"></div>
+  <div class="loading-title">Crafting Your Package</div>
+  <div class="loading-sub" id="loading-company">Writing your letter + coaching report…</div>
+</div>
+
+<!-- RESULT -->
+<div class="page hidden" id="page-result" style="align-items:flex-start;">
+  <div class="result-wrap">
+    <div class="result-top">
+      <div>
+        <div class="result-title">✅ Your Package is Ready</div>
+        <div class="result-sub" id="result-sub"></div>
+      </div>
+      <button class="btn-another" onclick="showPage('landing')">Generate Another</button>
+    </div>
+
+    <!-- Letter Card -->
+    <div class="letter-card">
+      <div class="letter-head">
+        <div>
+          <div class="letter-name" id="out-name"></div>
+          <div class="letter-email" id="out-email"></div>
+        </div>
+        <div class="letter-date" id="out-date"></div>
+      </div>
+      <div class="letter-body" id="out-letter"></div>
+    </div>
+
+    <div class="letter-actions">
+      <button class="btn-copy" onclick="copyLetter()">📋 Copy Letter</button>
+      <button class="btn-dl" onclick="downloadLetter()">⬇️ Download .txt</button>
+    </div>
+    <div class="copied-txt" id="copied-msg">✓ Letter copied to clipboard!</div>
+
+    <!-- Coaching Report Locked -->
+    <div class="advice-card">
+      <div class="advice-card-head">
+        <div>
+          <div class="advice-card-title">🎯 Your Coaching Report</div>
+          <div class="advice-card-sub">Why your letter works · Interview strategy · CV fixes</div>
+        </div>
+        <div class="locked-badge">🔒 LOCKED</div>
+      </div>
+      <div class="advice-blur">
+        <div class="advice-section"><div class="advice-heading">✅ Why Your Letter Works</div>
+          <div class="advice-item"><span class="advice-dot">▸</span><span>Your opening immediately demonstrates genuine knowledge of the company and connects your background to their specific needs in a compelling way.</span></div>
+          <div class="advice-item"><span class="advice-dot">▸</span><span>The achievement you mentioned creates a quantifiable proof point that hiring managers look for when shortlisting candidates.</span></div>
+          <div class="advice-item"><span class="advice-dot">▸</span><span>Your closing call-to-action is confident without being aggressive, which strikes the right professional tone.</span></div>
+        </div>
+        <div class="advice-section"><div class="advice-heading">🎤 What to Say in Your Interview</div>
+          <div class="advice-item"><span class="advice-dot">▸</span><span>When asked why you want this role, reference the specific challenges mentioned in the job description and how your background uniquely addresses them.</span></div>
+          <div class="advice-item"><span class="advice-dot">▸</span><span>Prepare a STAR story around your key achievement — Situation, Task, Action, Result — and rehearse it until it flows naturally.</span></div>
+          <div class="advice-item"><span class="advice-dot">▸</span><span>Ask about team structure and success metrics for the role — it signals strategic thinking and genuine interest.</span></div>
+        </div>
+        <div class="advice-section"><div class="advice-heading">📄 Fix These in Your CV First</div>
+          <div class="advice-item"><span class="advice-dot">▸</span><span>Add measurable outcomes to every role — percentages, numbers, timelines. Vague descriptions are the most common reason CVs get rejected.</span></div>
+          <div class="advice-item"><span class="advice-dot">▸</span><span>Move your skills section above work experience if you have under 3 years of experience in this specific field.</span></div>
+          <div class="advice-item"><span class="advice-dot">▸</span><span>Tailor your CV summary to mirror the exact language used in this job description for better ATS scoring.</span></div>
+        </div>
+      </div>
+      <div class="lock-overlay">
+        <div class="lock-icon">🔒</div>
+        <div class="lock-title">Unlock Your Coaching Report</div>
+        <div class="lock-price">₦5,000 <span style="font-size:13px;font-weight:400;opacity:0.6">/month</span></div>
+        <div class="lock-desc">Get the full personalised breakdown — why your letter works, exactly what to say in your interview, and what to fix in your CV.</div>
+        <div class="pay-card">
+          <div class="pay-label">Pay via Opay</div>
+          <div class="pay-number">8075524293</div>
+          <div class="pay-name">Ann Ameze</div>
+          <div class="pay-price">₦5,000/month — Unlimited Access</div>
+        </div>
+        <a class="btn-wa" href="https://wa.me/2348075524293?text=Hi! I just paid ₦5,000 for the Cover Letter AI monthly subscription. Here is my receipt:" target="_blank">📱 Send Receipt on WhatsApp</a>
+        <div class="lock-note">After payment confirmation you'll receive full access within 30 minutes</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAYWALL -->
+<div class="page hidden" id="page-paywall" style="flex-direction:column;">
+  <div class="paywall-wrap">
+    <div class="paywall-icon">🔒</div>
+    <div class="paywall-title">Free Trial Used</div>
+    <div class="paywall-sub">You've used your 1 free cover letter. Subscribe to generate unlimited letters + unlock your coaching report.</div>
+    <div class="paywall-card">
+      <div style="color:var(--gold);font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;">Subscribe — ₦5,000/month</div>
+      <div class="pay-label">Pay via Opay</div>
+      <div class="pay-number">8075524293</div>
+      <div class="pay-name">Ann Ameze</div>
+      <div class="pay-price" style="margin-bottom:20px;">₦5,000/month — Unlimited access</div>
+      <a class="btn-wa" style="display:inline-flex;margin:0;" href="https://wa.me/2348075524293?text=Hi! I just paid ₦5,000 for the Cover Letter AI monthly subscription. Here is my receipt:" target="_blank">📱 Send Receipt on WhatsApp</a>
+    </div>
+    <div style="color:rgba(255,255,255,0.25);font-size:12px;">After payment confirmation you'll receive full access within 30 minutes</div>
+  </div>
+</div>
+
+<script>
+// ── 3D BACKGROUND ──
+(function(){
+  const canvas = document.getElementById('bg-canvas');
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, canvas.offsetWidth/canvas.offsetHeight, 0.1, 100);
+  camera.position.z = 6;
+  const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+  renderer.setSize(canvas.offsetWidth, canvas.offsetHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const shapes = [];
+  const configs = [
+    {geo:new THREE.IcosahedronGeometry(0.7,0), color:0xC9A84C, x:-4.5,y:2.5,z:-1},
+    {geo:new THREE.TorusGeometry(0.55,0.18,8,24), color:0x4FC3F7, x:4,y:-2,z:-2},
+    {geo:new THREE.OctahedronGeometry(0.6,0), color:0xC9A84C, x:3.5,y:2.5,z:-1.5},
+    {geo:new THREE.TetrahedronGeometry(0.55,0), color:0x6E91F7, x:-4,y:-2.5,z:-2},
+    {geo:new THREE.IcosahedronGeometry(0.4,0), color:0xFFE082, x:0.5,y:3.2,z:-3},
+    {geo:new THREE.TorusGeometry(0.35,0.12,6,18), color:0xC9A84C, x:-1.5,y:-3.2,z:-2.5},
+    {geo:new THREE.OctahedronGeometry(0.35,0), color:0x4FC3F7, x:5.5,y:0.5,z:-3},
+  ];
+  configs.forEach(({geo,color,x,y,z})=>{
+    const mat = new THREE.MeshBasicMaterial({color, wireframe:true, transparent:true, opacity:0.5});
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(x,y,z);
+    mesh.rotation.set(Math.random()*Math.PI, Math.random()*Math.PI, 0);
+    scene.add(mesh);
+    shapes.push({mesh, rx:(Math.random()-0.5)*0.008, ry:(Math.random()-0.5)*0.012, baseY:y, phase:Math.random()*Math.PI*2});
+  });
+  let t=0;
+  (function animate(){
+    requestAnimationFrame(animate);
+    t+=0.008;
+    shapes.forEach(s=>{
+      s.mesh.rotation.x+=s.rx;
+      s.mesh.rotation.y+=s.ry;
+      s.mesh.position.y=s.baseY+Math.sin(t+s.phase)*0.28;
+    });
+    renderer.render(scene, camera);
+  })();
+  window.addEventListener('resize',()=>{
+    camera.aspect=canvas.offsetWidth/canvas.offsetHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(canvas.offsetWidth, canvas.offsetHeight);
+  });
+})();
+
+// ── STATE ──
+let letterText = '';
+let formData = {};
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+  document.getElementById('page-'+id).classList.remove('hidden');
+}
+
+// ── GENERATE ──
+async function generate() {
+  // Check trial
+  if (localStorage.getItem('cl_trial_used') === 'true') {
+    showPage('paywall');
+    return;
+  }
+
+  const name = document.getElementById('f-name').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  const role = document.getElementById('f-role').value.trim();
+  const company = document.getElementById('f-company').value.trim();
+  const exp = document.getElementById('f-exp').value.trim();
+  const skills = document.getElementById('f-skills').value.trim();
+  const achieve = document.getElementById('f-achieve').value.trim();
+  const job = document.getElementById('f-job').value.trim();
+
+  const errEl = document.getElementById('form-err');
+  if (!name || !role || !company || !job) {
+    errEl.textContent = '⚠ Please fill in all required fields (*)';
+    errEl.style.display = 'block';
+    return;
+  }
+  errEl.style.display = 'none';
+
+  formData = {name, email, role, company, exp, skills, achieve, job};
+  document.getElementById('loading-company').textContent = `Writing your letter + coaching report for ${company}…`;
+  showPage('loading');
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are an elite cover letter writer. Output ONLY the cover letter body text — nothing else.
+No introduction. No explanation. No preamble. No "Here's your letter". No markdown formatting.
+Start directly with the first sentence of the cover letter.
+Write 4 focused paragraphs: strong hook → specific value proposition → connect experience to role → confident close with CTA.
+No clichés. Never start with "I am writing to apply". Plain text only.`,
+        messages: [{
+          role: 'user',
+          content: `Write a tailored cover letter:
+Name: ${name}${email ? '\nEmail: '+email : ''}
+Role: ${role} at ${company}
+Experience: ${exp || 'Not specified'}
+Skills: ${skills || 'Not specified'}
+Achievement: ${achieve || 'Not specified'}
+Job Description: ${job}`
+        }]
+      })
+    });
+
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    let text = data.content?.find(b => b.type === 'text')?.text || '';
+    if (!text) throw new Error('No letter generated. Please try again.');
+    text = text.replace(/\*\*(.*?)\*\*/g,'$1').replace(/\*(.*?)\*/g,'$1').trim();
+    letterText = text;
+
+    // Show result
+    document.getElementById('out-name').textContent = name;
+    const emailEl = document.getElementById('out-email');
+    emailEl.textContent = email || '';
+    emailEl.style.display = email ? 'block' : 'none';
+    document.getElementById('out-date').textContent = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+    document.getElementById('out-letter').textContent = text;
+    document.getElementById('result-sub').textContent = `Cover letter + coaching report for ${role} at ${company}`;
+
+    // Mark trial used
+    localStorage.setItem('cl_trial_used', 'true');
+    showPage('result');
+
+  } catch(e) {
+    document.getElementById('form-err').textContent = '⚠ ' + (e.message || 'Something went wrong. Please try again.');
+    document.getElementById('form-err').style.display = 'block';
+    showPage('form');
+  }
+}
+
+// ── COPY ──
+function copyLetter() {
+  const msg = document.getElementById('copied-msg');
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(letterText).then(()=>{
+        msg.style.display = 'block';
+        setTimeout(()=>msg.style.display='none', 2500);
+      });
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = letterText;
+      ta.style.cssText = 'position:fixed;left:0;top:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      msg.style.display = 'block';
+      setTimeout(()=>msg.style.display='none', 2500);
+    }
+  } catch(e) {
+    window.prompt('Copy your letter (Ctrl+C):', letterText);
+  }
+}
+
+// ── DOWNLOAD ──
+function downloadLetter() {
+  try {
+    const blob = new Blob([letterText], {type:'text/plain'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'cover-letter-' + (formData.company||'job').replace(/\s+/g,'-').toLowerCase() + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch(e) {
+    window.prompt('Copy your letter manually:', letterText);
+  }
+}
+</script>
+</body>
+</html>
